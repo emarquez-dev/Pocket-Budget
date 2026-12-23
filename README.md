@@ -1,4 +1,4 @@
-# Personal Finance
+# Pocket Budget
 
 A personal finance application for managing monthly budgets, tracking expenses, and monitoring spending by category.
 
@@ -6,9 +6,9 @@ Built with **React Native, Expo, TypeScript, and SQLite**, with support for inst
 
 ## Live Application
 
-**[Open Personal Finance](https://finanzas-personales.marqueze145.workers.dev)**
+**[Open Pocket Budget](https://finanzas-personales.marqueze145.workers.dev)**
 
-The application can be installed on mobile devices and used offline after the initial visit and resource caching.
+Pocket Budget can be installed on mobile devices and used offline after the initial visit and resource caching.
 
 ## Features
 
@@ -17,20 +17,20 @@ The application can be installed on mobile devices and used offline after the in
 - **Expense tracking:** Create, edit, and delete transactions.
 - **Spending overview:** Monitor total expenses, remaining budget, and category spending.
 - **Recurring expenses:** Create monthly or yearly recurring expense templates.
-- **Pending recurring expenses:** Confirm or dismiss recurring expenses before they affect the budget.
+- **Pending recurring expenses:** Confirm or dismiss recurring expenses before they affect your budget.
 - **Local data storage:** Financial information is stored locally on the device.
-- **Offline support:** Access the application without an Internet connection after the initial setup and resource caching.
+- **Offline support:** Access Pocket Budget without an Internet connection after the initial setup and resource caching.
 
 ## Installation
 
-Personal Finance is available as a Progressive Web App (PWA). No Expo Go installation or user account is required.
+Pocket Budget is available as a Progressive Web App (PWA). No Expo Go installation or user account is required.
 
 ### iPhone (iOS)
 
 1. Open the application URL using **Safari**.
 2. Tap the **Share** button.
 3. Select **Add to Home Screen**.
-4. Choose a name for the application.
+4. Choose Pocket Budget as the application name.
 5. Tap **Add**.
 
 The application will appear on your home screen and can be opened independently of Safari.
@@ -42,7 +42,7 @@ The application will appear on your home screen and can be opened independently 
 3. Select **Install app** or **Add to Home screen**.
 4. Confirm the installation.
 
-The application will appear in your app launcher.
+Pocket Budget will appear in your app launcher.
 
 ### Desktop
 
@@ -61,8 +61,8 @@ Open the application URL using a supported browser. If installation is available
 Clone the repository:
 
 ```bash
-git clone https://github.com/emarquez-dev/Finanzas-Personales.git
-cd Finanzas-Personales/personal-finance
+git clone https://github.com/emarquez-dev/Pocket-Budget.git
+cd Pocket-Budget/personal-finance
 ```
 
 Install dependencies:
@@ -79,7 +79,7 @@ npx expo start --web
 
 ### Production Build
 
-Generate the static web build and the Workbox service worker:
+Generate the web build and Workbox service worker:
 
 ```bash
 npm run build:web
@@ -97,7 +97,7 @@ The preview server includes the headers required for cross-origin isolation and 
 
 ## Deployment
 
-The application is deployed using **Cloudflare Workers**.
+Pocket Budget is deployed using **Cloudflare Workers**.
 
 To deploy a new version:
 
@@ -110,7 +110,7 @@ The `wrangler.json` configuration defines the `dist/` directory as the static as
 
 ## Data and Privacy
 
-Personal Finance is designed for local, individual use.
+Pocket Budget is designed for local, individual use.
 
 - No user account is required.
 - No backend or cloud database is used.
@@ -133,7 +133,7 @@ Personal Finance is designed for local, individual use.
 
 ## Compatibility
 
-The application is designed for:
+Pocket Budget is designed for:
 
 - iOS (Safari)
 - Android (Google Chrome)
