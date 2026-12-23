@@ -6,6 +6,27 @@ import {
 
 import type { PropsWithChildren } from 'react';
 
+const sw = `
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((registration) => {
+        console.log(
+          'Service Worker registrado:',
+          registration.scope
+        );
+      })
+      .catch((error) => {
+        console.error(
+          'Error registrando Service Worker:',
+          error
+        );
+      });
+  });
+}
+`;
+
 export default function Root({ children }: PropsWithChildren) {
   const {
     headNodes,
@@ -38,7 +59,7 @@ export default function Root({ children }: PropsWithChildren) {
 
         <meta
           name="apple-mobile-web-app-title"
-          content="Budget"
+          content="Pocket Budget"
         />
 
         <meta
@@ -47,13 +68,28 @@ export default function Root({ children }: PropsWithChildren) {
         />
 
         <link rel="manifest" href="/manifest.json" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+        <style>{`
+          html,
+          body,
+          #root {
+            width: 100%;
+            height: 100%;
+            min-height: 100%;
+            margin: 0;
+            background-color: #151922;
+          }
+
+          body {
+            min-height: 100dvh;
+          }
+        `}</style>
 
         <ScrollViewStyleReset />
 
         <script dangerouslySetInnerHTML={{ __html: sw }} />
 
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        
         {headNodes}
       </head>
 
@@ -64,24 +100,3 @@ export default function Root({ children }: PropsWithChildren) {
     </html>
   );
 }
-
-const sw = `
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((registration) => {
-        console.log(
-          'Service Worker registrado:',
-          registration.scope
-        );
-      })
-      .catch((error) => {
-        console.error(
-          'Error registrando Service Worker:',
-          error
-        );
-      });
-  });
-}
-`;
