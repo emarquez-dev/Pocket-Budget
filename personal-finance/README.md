@@ -1,56 +1,142 @@
-# Welcome to your Expo app 👋
+# Personal Finance
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal finance application for managing monthly budgets, tracking expenses, and monitoring spending by category.
 
-## Get started
+Built with **React Native, Expo, TypeScript, and SQLite**, with support for installation as a Progressive Web App (PWA).
 
-1. Install dependencies
+## Live Application
 
-   ```bash
-   npm install
-   ```
+**[Open Personal Finance](https://finanzas-personales.marqueze145.workers.dev)**
 
-2. Start the app
+The application can be installed on mobile devices and used offline after the initial visit and resource caching.
 
-   ```bash
-   npx expo start
-   ```
+## Features
 
-In the output, you'll find options to open the app in a
+- **Monthly budgets:** Set a total budget for each month.
+- **Category budgets:** Allocate monthly budgets across different expense categories.
+- **Expense tracking:** Create, edit, and delete transactions.
+- **Spending overview:** Monitor total expenses, remaining budget, and category spending.
+- **Recurring expenses:** Create monthly or yearly recurring expense templates.
+- **Pending recurring expenses:** Confirm or dismiss recurring expenses before they affect the budget.
+- **Local data storage:** Financial information is stored locally on the device.
+- **Offline support:** Access the application without an Internet connection after the initial setup and resource caching.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Installation
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Personal Finance is available as a Progressive Web App (PWA). No Expo Go installation or user account is required.
 
-## Get a fresh project
+### iPhone (iOS)
 
-When you're ready, run:
+1. Open the application URL using **Safari**.
+2. Tap the **Share** button.
+3. Select **Add to Home Screen**.
+4. Choose a name for the application.
+5. Tap **Add**.
+
+The application will appear on your home screen and can be opened independently of Safari.
+
+### Android
+
+1. Open the application URL using **Google Chrome**.
+2. Open the browser menu.
+3. Select **Install app** or **Add to Home screen**.
+4. Confirm the installation.
+
+The application will appear in your app launcher.
+
+### Desktop
+
+Open the application URL using a supported browser. If installation is available, use the install option in the browser's address bar or menu.
+
+## Running Locally
+
+### Requirements
+
+- Node.js (LTS recommended)
+- npm
+- Git
+
+### Setup
+
+Clone the repository:
 
 ```bash
-npm run reset-project
+git clone https://github.com/emarquez-dev/Finanzas-Personales.git
+cd Finanzas-Personales/personal-finance
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Install dependencies:
 
-### Other setup steps
+```bash
+npm install
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Start the web development server:
 
-## Learn more
+```bash
+npx expo start --web
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### Production Build
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Generate the static web build and the Workbox service worker:
 
-## Join the community
+```bash
+npm run build:web
+```
 
-Join our community of developers creating universal apps.
+The generated application will be available in the `dist/` directory.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+To preview the production build locally:
+
+```bash
+npm run preview:web
+```
+
+The preview server includes the headers required for cross-origin isolation and SQLite WebAssembly support.
+
+## Deployment
+
+The application is deployed using **Cloudflare Workers**.
+
+To deploy a new version:
+
+```bash
+npm run build:web
+npx wrangler deploy
+```
+
+The `wrangler.json` configuration defines the `dist/` directory as the static assets directory.
+
+## Data and Privacy
+
+Personal Finance is designed for local, individual use.
+
+- No user account is required.
+- No backend or cloud database is used.
+- Each device maintains its own independent database.
+- Financial information is not automatically synchronized between devices.
+- Clearing browser site data or uninstalling the application may permanently erase locally stored information.
+
+**Important:** There is currently no automatic cloud backup or synchronization. Consider this before changing devices or clearing browser data.
+
+## Technology Stack
+
+- **React Native** — Cross-platform application framework.
+- **Expo** — Development and web build tooling.
+- **TypeScript** — Type-safe application code.
+- **Expo Router** — File-based navigation.
+- **Expo SQLite** — Local database.
+- **Progressive Web App (PWA)** — Installable web application.
+- **Workbox** — Service worker generation and offline resource caching.
+- **Cloudflare Workers** — Application hosting and deployment.
+
+## Compatibility
+
+The application is designed for:
+
+- iOS (Safari)
+- Android (Google Chrome)
+- Desktop browsers with PWA support
+
+Initial access to the hosted application requires an Internet connection. Offline availability depends on the browser's support for PWA features and successful resource caching.
