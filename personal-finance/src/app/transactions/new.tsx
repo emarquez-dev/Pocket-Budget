@@ -9,6 +9,7 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -25,6 +26,14 @@ import {
 } from '@/database/repositories/transaction-repository';
 
 import type { Category } from '@/features/budget/types';
+
+function showMessage(title: string, message: string) {
+  if (Platform.OS === 'web') {
+    window.alert(`${title}\n\n${message}`);
+  } else {
+    Alert.alert(title, message);
+  }
+}
 
 function isCategoryAvailableOnDate(
   category: Category,
@@ -95,10 +104,11 @@ export default function NewTransactionScreen() {
         );
 
         if (!transaction) {
-          Alert.alert(
+          showMessage(
             'Error',
             'No se encontró el movimiento.',
           );
+
           router.back();
           return;
         }
@@ -108,7 +118,6 @@ export default function NewTransactionScreen() {
         setOccurredOn(transaction.occurredOn);
         setSelectedCategoryId(transaction.categoryId);
 
-        // Al editar, conservamos también las categorías históricas.
         setCategories(availableCategories);
       } else {
         const activeCategories = availableCategories.filter(
@@ -124,7 +133,7 @@ export default function NewTransactionScreen() {
     } catch (error) {
       console.error('Error loading transaction form:', error);
 
-      Alert.alert(
+      showMessage(
         'Error',
         'No se pudo cargar el formulario.',
       );
@@ -155,7 +164,7 @@ export default function NewTransactionScreen() {
     const parsedAmount = Number(amount);
 
     if (!trimmedDescription) {
-      Alert.alert(
+      showMessage(
         'Descripción requerida',
         'Ingresá una descripción para el gasto.',
       );
@@ -167,7 +176,7 @@ export default function NewTransactionScreen() {
       !Number.isSafeInteger(parsedAmount) ||
       parsedAmount <= 0
     ) {
-      Alert.alert(
+      showMessage(
         'Importe inválido',
         'Ingresá un importe entero mayor que cero.',
       );
@@ -175,7 +184,7 @@ export default function NewTransactionScreen() {
     }
 
     if (selectedCategoryId === null) {
-      Alert.alert(
+      showMessage(
         'Categoría requerida',
         'Seleccioná una categoría para el gasto.',
       );
@@ -183,7 +192,7 @@ export default function NewTransactionScreen() {
     }
 
     if (!isValidDate(occurredOn)) {
-      Alert.alert(
+      showMessage(
         'Fecha inválida',
         'Ingresá una fecha válida con el formato AAAA-MM-DD.',
       );
@@ -204,7 +213,7 @@ export default function NewTransactionScreen() {
       );
 
       if (!monthlyBudget) {
-        Alert.alert(
+        showMessage(
           'Presupuesto inexistente',
           'No existe un presupuesto para el mes seleccionado. Primero configurá ese mes en la sección Presupuesto.',
         );
@@ -216,7 +225,7 @@ export default function NewTransactionScreen() {
       );
 
       if (!categoryExists) {
-        Alert.alert(
+        showMessage(
           'Categoría no disponible',
           'La categoría seleccionada no está incluida en el presupuesto de ese mes.',
         );
@@ -231,7 +240,7 @@ export default function NewTransactionScreen() {
         !selectedCategory ||
         !isCategoryAvailableOnDate(selectedCategory, occurredOn)
       ) {
-        Alert.alert(
+        showMessage(
           'Categoría no disponible',
           'Esta categoría no está disponible para la fecha seleccionada.',
         );
@@ -260,7 +269,7 @@ export default function NewTransactionScreen() {
     } catch (error) {
       console.error('Error saving transaction:', error);
 
-      Alert.alert(
+      showMessage(
         'Error',
         'No se pudo guardar el movimiento.',
       );
@@ -269,12 +278,49 @@ export default function NewTransactionScreen() {
     }
   }
 
+  async function deleteCurrentTransaction() {
+    if (!id || !isEditing || isSaving) return;
+
+    try {
+      setIsSaving(true);
+
+      const database = await getDatabase();
+
+      await deleteTransaction(
+        database,
+        Number(id),
+      );
+
+      router.back();
+    } catch (error) {
+      console.error('Error deleting transaction:', error);
+
+      showMessage(
+        'Error',
+        'No se pudo eliminar el movimiento.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function handleDelete() {
-    if (!id || !isEditing) return;
+    if (!id || !isEditing || isSaving) return;
+
+    const message =
+      '¿Estás seguro de que querés eliminar este gasto? Esta acción no se puede deshacer.';
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) {
+        void deleteCurrentTransaction();
+      }
+
+      return;
+    }
 
     Alert.alert(
       'Eliminar movimiento',
-      '¿Estás seguro de que querés eliminar este gasto? Esta acción no se puede deshacer.',
+      message,
       [
         {
           text: 'Cancelar',
@@ -283,27 +329,8 @@ export default function NewTransactionScreen() {
         {
           text: 'Eliminar',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              const database = await getDatabase();
-
-              await deleteTransaction(
-                database,
-                Number(id),
-              );
-
-              router.back();
-            } catch (error) {
-              console.error(
-                'Error deleting transaction:',
-                error,
-              );
-
-              Alert.alert(
-                'Error',
-                'No se pudo eliminar el movimiento.',
-              );
-            }
+          onPress: () => {
+            void deleteCurrentTransaction();
           },
         },
       ],
@@ -456,11 +483,15 @@ export default function NewTransactionScreen() {
 
         {isEditing && (
           <Pressable
-            style={styles.deleteButton}
+            style={[
+              styles.deleteButton,
+              isSaving && styles.disabledButton,
+            ]}
             onPress={handleDelete}
+            disabled={isSaving}
           >
             <Text style={styles.deleteButtonText}>
-              Eliminar movimiento
+              {isSaving ? 'Procesando...' : 'Eliminar movimiento'}
             </Text>
           </Pressable>
         )}

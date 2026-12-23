@@ -8,12 +8,12 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { COLORS } from '@/constants/theme';
 import { getDatabase } from '@/database/database';
-
 import { getCategories } from '@/database/repositories/category-repository';
 
 import {
@@ -42,6 +42,42 @@ export default function RecurringExpensesScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  function showMessage(title: string, message: string) {
+    if (Platform.OS === 'web') {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  }
+
+  function askConfirmation(
+    title: string,
+    message: string,
+    onConfirm: () => void,
+    confirmLabel = 'Confirmar',
+    destructive = false,
+  ) {
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${message}`)) {
+        onConfirm();
+      }
+
+      return;
+    }
+
+    Alert.alert(title, message, [
+      {
+        text: 'Cancelar',
+        style: 'cancel',
+      },
+      {
+        text: confirmLabel,
+        style: destructive ? 'destructive' : 'default',
+        onPress: onConfirm,
+      },
+    ]);
+  }
+
   const loadData = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -66,7 +102,7 @@ export default function RecurringExpensesScreen() {
     } catch (error) {
       console.error('Error loading recurring expenses:', error);
 
-      Alert.alert(
+      showMessage(
         'Error',
         'No se pudieron cargar los gastos recurrentes.',
       );
@@ -103,171 +139,139 @@ export default function RecurringExpensesScreen() {
   async function handleConfirm(
     occurrence: RecurringExpenseOccurrence,
   ) {
-    Alert.alert(
+    askConfirmation(
       'Confirmar gasto',
       `¿Registraste "${occurrence.description}" por ${formatAmount(occurrence.amount)}?`,
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Confirmar',
-          onPress: async () => {
-            try {
-              setIsProcessing(true);
+      async () => {
+        try {
+          setIsProcessing(true);
 
-              const database = await getDatabase();
+          const database = await getDatabase();
 
-              await confirmRecurringExpenseOccurrence(
-                database,
-                occurrence.id,
-              );
+          await confirmRecurringExpenseOccurrence(
+            database,
+            occurrence.id,
+          );
 
-              await loadData();
-            } catch (error) {
-              console.error('Error confirming recurring expense:', error);
+          await loadData();
+        } catch (error) {
+          console.error('Error confirming recurring expense:', error);
 
-              const message =
-                error instanceof Error &&
-                error.message === 'CATEGORY_NOT_AVAILABLE'
-                  ? 'La categoría ya no está disponible en el mes de este gasto. Revisá la categoría antes de confirmarlo.'
-                  : error instanceof Error &&
-                      error.message === 'OCCURRENCE_NOT_PENDING'
-                    ? 'Este gasto ya no está pendiente.'
-                    : 'No se pudo confirmar el gasto.';
+          const message =
+            error instanceof Error &&
+            error.message === 'CATEGORY_NOT_AVAILABLE'
+              ? 'La categoría ya no está disponible en el mes de este gasto. Revisá la categoría antes de confirmarlo.'
+              : error instanceof Error &&
+                  error.message === 'OCCURRENCE_NOT_PENDING'
+                ? 'Este gasto ya no está pendiente.'
+                : 'No se pudo confirmar el gasto.';
 
-              Alert.alert('No se pudo confirmar', message);
-            } finally {
-              setIsProcessing(false);
-            }
-          },
-        },
-      ],
+          showMessage('No se pudo confirmar', message);
+        } finally {
+          setIsProcessing(false);
+        }
+      },
+      'Confirmar',
     );
   }
 
   async function handleDismiss(
     occurrence: RecurringExpenseOccurrence,
   ) {
-    Alert.alert(
+    askConfirmation(
       'Descartar gasto',
       `¿Querés descartar "${occurrence.description}"? No se registrará en tus movimientos.`,
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Descartar',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsProcessing(true);
+      async () => {
+        try {
+          setIsProcessing(true);
 
-              const database = await getDatabase();
+          const database = await getDatabase();
 
-              await dismissRecurringExpenseOccurrence(
-                database,
-                occurrence.id,
-              );
+          await dismissRecurringExpenseOccurrence(
+            database,
+            occurrence.id,
+          );
 
-              await loadData();
-            } catch (error) {
-              console.error('Error dismissing occurrence:', error);
+          await loadData();
+        } catch (error) {
+          console.error('Error dismissing occurrence:', error);
 
-              Alert.alert(
-                'Error',
-                'No se pudo descartar el gasto.',
-              );
-            } finally {
-              setIsProcessing(false);
-            }
-          },
-        },
-      ],
+          showMessage(
+            'Error',
+            'No se pudo descartar el gasto.',
+          );
+        } finally {
+          setIsProcessing(false);
+        }
+      },
+      'Descartar',
+      true,
     );
   }
 
   function handleToggleActive(expense: RecurringExpense) {
     const action = expense.isActive ? 'Pausar' : 'Reactivar';
 
-    Alert.alert(
+    askConfirmation(
       `${action} gasto recurrente`,
       `¿Querés ${action.toLowerCase()} "${expense.description}"?`,
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: action,
-          onPress: async () => {
-            try {
-              setIsProcessing(true);
+      async () => {
+        try {
+          setIsProcessing(true);
 
-              const database = await getDatabase();
+          const database = await getDatabase();
 
-              await setRecurringExpenseActive(
-                database,
-                expense.id,
-                !expense.isActive,
-              );
+          await setRecurringExpenseActive(
+            database,
+            expense.id,
+            !expense.isActive,
+          );
 
-              await loadData();
-            } catch (error) {
-              console.error('Error updating recurring expense:', error);
+          await loadData();
+        } catch (error) {
+          console.error('Error updating recurring expense:', error);
 
-              Alert.alert(
-                'Error',
-                'No se pudo actualizar el gasto recurrente.',
-              );
-            } finally {
-              setIsProcessing(false);
-            }
-          },
-        },
-      ],
+          showMessage(
+            'Error',
+            'No se pudo actualizar el gasto recurrente.',
+          );
+        } finally {
+          setIsProcessing(false);
+        }
+      },
+      action,
     );
   }
 
   function handleDelete(expense: RecurringExpense) {
-    Alert.alert(
+    askConfirmation(
       'Eliminar plantilla',
       `¿Querés eliminar "${expense.description}"? Los pendientes que ya se generaron se conservarán.`,
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsProcessing(true);
+      async () => {
+        try {
+          setIsProcessing(true);
 
-              const database = await getDatabase();
+          const database = await getDatabase();
 
-              await deleteRecurringExpense(
-                database,
-                expense.id,
-              );
+          await deleteRecurringExpense(
+            database,
+            expense.id,
+          );
 
-              await loadData();
-            } catch (error) {
-              console.error('Error deleting recurring expense:', error);
+          await loadData();
+        } catch (error) {
+          console.error('Error deleting recurring expense:', error);
 
-              Alert.alert(
-                'Error',
-                'No se pudo eliminar la plantilla.',
-              );
-            } finally {
-              setIsProcessing(false);
-            }
-          },
-        },
-      ],
+          showMessage(
+            'Error',
+            'No se pudo eliminar la plantilla.',
+          );
+        } finally {
+          setIsProcessing(false);
+        }
+      },
+      'Eliminar',
+      true,
     );
   }
 
@@ -294,7 +298,7 @@ export default function RecurringExpensesScreen() {
     >
       <View style={styles.header}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => router.replace('/(tabs)/budget')}
           style={styles.backButton}
         >
           <Text style={styles.backButtonText}>‹ Volver</Text>

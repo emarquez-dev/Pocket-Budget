@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -68,6 +69,14 @@ export default function NewRecurringExpenseScreen() {
   const [startDate, setStartDate] = useState(getTodayDate());
   const [endDate, setEndDate] = useState('');
 
+  function showMessage(title: string, message: string) {
+    if (Platform.OS === 'web') {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  }
+
   useEffect(() => {
     async function loadCategories() {
       try {
@@ -83,8 +92,10 @@ export default function NewRecurringExpenseScreen() {
         if (availableCategories.length > 0) {
           setCategoryId(availableCategories[0].id);
         }
-      } catch {
-        Alert.alert(
+      } catch (error) {
+        console.error('Error loading categories:', error);
+
+        showMessage(
           'Error',
           'No se pudieron cargar las categorías.',
         );
@@ -98,7 +109,10 @@ export default function NewRecurringExpenseScreen() {
 
   async function handleSave() {
     if (!description.trim()) {
-      Alert.alert('Falta información', 'Ingresá una descripción.');
+      showMessage(
+        'Falta información',
+        'Ingresá una descripción.',
+      );
       return;
     }
 
@@ -110,7 +124,7 @@ export default function NewRecurringExpenseScreen() {
       !Number.isInteger(parsedAmount) ||
       parsedAmount <= 0
     ) {
-      Alert.alert(
+      showMessage(
         'Importe inválido',
         'Ingresá un importe entero mayor que cero.',
       );
@@ -118,7 +132,7 @@ export default function NewRecurringExpenseScreen() {
     }
 
     if (categoryId === null) {
-      Alert.alert(
+      showMessage(
         'Falta una categoría',
         'Seleccioná una categoría para el gasto.',
       );
@@ -130,7 +144,7 @@ export default function NewRecurringExpenseScreen() {
       parsedDay < 1 ||
       parsedDay > 31
     ) {
-      Alert.alert(
+      showMessage(
         'Día inválido',
         'El día debe estar entre 1 y 31.',
       );
@@ -143,7 +157,7 @@ export default function NewRecurringExpenseScreen() {
         parsedMonth < 1 ||
         parsedMonth > 12)
     ) {
-      Alert.alert(
+      showMessage(
         'Mes inválido',
         'El mes debe estar entre 1 y 12.',
       );
@@ -151,7 +165,7 @@ export default function NewRecurringExpenseScreen() {
     }
 
     if (!isValidDate(startDate)) {
-      Alert.alert(
+      showMessage(
         'Fecha inválida',
         'La fecha de inicio debe tener el formato AAAA-MM-DD.',
       );
@@ -159,7 +173,7 @@ export default function NewRecurringExpenseScreen() {
     }
 
     if (endDate.trim() && !isValidDate(endDate)) {
-      Alert.alert(
+      showMessage(
         'Fecha inválida',
         'La fecha de finalización debe tener el formato AAAA-MM-DD.',
       );
@@ -167,7 +181,7 @@ export default function NewRecurringExpenseScreen() {
     }
 
     if (endDate.trim() && endDate < startDate) {
-      Alert.alert(
+      showMessage(
         'Fechas inválidas',
         'La fecha de finalización no puede ser anterior a la fecha de inicio.',
       );
@@ -196,20 +210,11 @@ export default function NewRecurringExpenseScreen() {
         recurringExpense,
       );
 
-      Alert.alert(
-        'Gasto recurrente creado',
-        'La plantilla se guardó correctamente.',
-        [
-          {
-            text: 'Aceptar',
-            onPress: () => router.back(),
-          },
-        ],
-      );
+      router.back();
     } catch (error) {
-      console.error(error);
+      console.error('Error creating recurring expense:', error);
 
-      Alert.alert(
+      showMessage(
         'Error',
         'No se pudo guardar el gasto recurrente.',
       );
@@ -236,7 +241,7 @@ export default function NewRecurringExpenseScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
+        <Pressable onPress={() => router.replace('/recurring-expenses')}>
           <Text style={styles.backText}>‹ Volver</Text>
         </Pressable>
 

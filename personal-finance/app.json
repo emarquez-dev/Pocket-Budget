@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "personal-finance",
@@ -20,7 +21,9 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "static",
+      "name": "Finanzas Personales",
+      "shortName": "Finanzas",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

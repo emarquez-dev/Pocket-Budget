@@ -8,6 +8,7 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 
@@ -82,10 +83,14 @@ export default function BudgetScreen() {
     } catch (error) {
       console.error('Error loading budget:', error);
 
-      Alert.alert(
-        'Error',
-        'No se pudo cargar el presupuesto.',
-      );
+      if (Platform.OS === 'web') {
+        window.alert('No se pudo cargar el presupuesto.');
+      } else {
+        Alert.alert(
+          'Error',
+          'No se pudo cargar el presupuesto.',
+        );
+      }
     } finally {
       setIsLoading(false);
     }
@@ -94,11 +99,7 @@ export default function BudgetScreen() {
   useFocusEffect(
     useCallback(() => {
       async function refreshBudget() {
-        try {
-          await loadBudget();
-        } catch (error) {
-          console.error('Error refreshing budget:', error);
-        }
+        await loadBudget();
       }
 
       refreshBudget();
@@ -224,10 +225,14 @@ export default function BudgetScreen() {
     } catch (error) {
       console.error('Error saving monthly budget:', error);
 
-      Alert.alert(
-        'Error',
-        'No se pudo guardar el presupuesto mensual.',
-      );
+      if (Platform.OS === 'web') {
+        window.alert('No se pudo guardar el presupuesto mensual.');
+      } else {
+        Alert.alert(
+          'Error',
+          'No se pudo guardar el presupuesto mensual.',
+        );
+      }
     } finally {
       setIsSaving(false);
     }
@@ -324,25 +329,93 @@ export default function BudgetScreen() {
     } catch (error) {
       console.error('Error saving category:', error);
 
-      Alert.alert(
-        'Error',
-        'No se pudieron guardar los cambios.',
-      );
+      if (Platform.OS === 'web') {
+        window.alert('No se pudieron guardar los cambios.');
+      } else {
+        Alert.alert(
+          'Error',
+          'No se pudieron guardar los cambios.',
+        );
+      }
     } finally {
       setIsSaving(false);
     }
   }
 
-  function handleDeleteCategory() {
+  async function handleDeleteCategory() {
     if (!selectedCategory || isSaving) {
       return;
     }
 
     const category = selectedCategory;
 
+    const confirmationMessage =
+      `¿Querés eliminar "${category.name}" desde ${month}/${year}? ` +
+      'No aparecerá en este mes ni en los siguientes. ' +
+      'Los meses anteriores conservarán sus datos.';
+
+    async function deleteCategory() {
+      try {
+        setIsSaving(true);
+
+        const database = await getDatabase();
+
+        await deleteCategoryFromMonth(
+          database,
+          category.id,
+          year,
+          month,
+        );
+
+        const updatedCategories = await getCategories(database);
+
+        const updatedBudget = await getMonthlyBudget(
+          database,
+          year,
+          month,
+        );
+
+        setCategories(updatedCategories);
+        setCurrentBudget(updatedBudget);
+
+        setModalVisible(false);
+        setSelectedCategory(null);
+      } catch (error) {
+        console.error('Error deleting category:', error);
+
+        let title = 'Error';
+        let message = 'No se pudo eliminar la categoría.';
+
+        if (
+          error instanceof Error &&
+          error.message === 'CATEGORY_HAS_TRANSACTIONS'
+        ) {
+          title = 'No se puede eliminar';
+          message =
+            'Esta categoría tiene gastos registrados en este mes o en meses posteriores. Primero tenés que reasignar esos gastos a otra categoría.';
+        }
+
+        if (Platform.OS === 'web') {
+          window.alert(`${title}\n\n${message}`);
+        } else {
+          Alert.alert(title, message);
+        }
+      } finally {
+        setIsSaving(false);
+      }
+    }
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(confirmationMessage)) {
+        await deleteCategory();
+      }
+
+      return;
+    }
+
     Alert.alert(
       'Eliminar categoría',
-      `¿Querés eliminar "${category.name}" desde ${month}/${year}? No aparecerá en este mes ni en los siguientes. Los meses anteriores conservarán sus datos.`,
+      confirmationMessage,
       [
         {
           text: 'Cancelar',
@@ -351,52 +424,8 @@ export default function BudgetScreen() {
         {
           text: 'Eliminar',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsSaving(true);
-
-              const database = await getDatabase();
-
-              await deleteCategoryFromMonth(
-                database,
-                category.id,
-                year,
-                month,
-              );
-
-              const updatedCategories = await getCategories(database);
-
-              const updatedBudget = await getMonthlyBudget(
-                database,
-                year,
-                month,
-              );
-
-              setCategories(updatedCategories);
-              setCurrentBudget(updatedBudget);
-
-              setModalVisible(false);
-              setSelectedCategory(null);
-            } catch (error) {
-              console.error('Error deleting category:', error);
-
-              if (
-                error instanceof Error &&
-                error.message === 'CATEGORY_HAS_TRANSACTIONS'
-              ) {
-                Alert.alert(
-                  'No se puede eliminar',
-                  'Esta categoría tiene gastos registrados en este mes o en meses posteriores. Primero tenés que reasignar esos gastos a otra categoría.',
-                );
-              } else {
-                Alert.alert(
-                  'Error',
-                  'No se pudo eliminar la categoría.',
-                );
-              }
-            } finally {
-              setIsSaving(false);
-            }
+          onPress: () => {
+            void deleteCategory();
           },
         },
       ],
