@@ -51,6 +51,8 @@ export default function Root({ children }: PropsWithChildren) {
         <ScrollViewStyleReset />
 
         <script dangerouslySetInnerHTML={{ __html: sw }} />
+
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         
         {headNodes}
       </head>
