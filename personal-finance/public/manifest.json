@@ -1,8 +1,8 @@
 
 {
   "id": "/",
-  "name": "Finanzas Personales",
-  "short_name": "Finanzas",
+  "name": "Pocket Budget",
+  "short_name": "Budget",
   "description": "Aplicación personal para administrar presupuestos y gastos.",
   "start_url": "/",
   "scope": "/",

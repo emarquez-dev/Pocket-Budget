@@ -38,7 +38,7 @@ export default function Root({ children }: PropsWithChildren) {
 
         <meta
           name="apple-mobile-web-app-title"
-          content="Finanzas"
+          content="Budget"
         />
 
         <meta

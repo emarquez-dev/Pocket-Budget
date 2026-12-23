@@ -22,8 +22,8 @@
     },
     "web": {
       "output": "static",
-      "name": "Finanzas Personales",
-      "shortName": "Finanzas",
+      "name": "Pocket Budget",
+      "shortName": "Budget",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
